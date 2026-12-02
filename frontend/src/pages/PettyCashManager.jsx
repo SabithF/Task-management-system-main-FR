@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { API_BASE } from '../utils/api';
+import { apiFetch } from '../utils/api';
 import Navbar from '../components/Navbar';
 import BlobLoader from '../components/BlobLoader';
 import { usePermissions } from '../utils/permissionHelper';
@@ -71,43 +71,16 @@ export default function PettyCashManager() {
   const canFinanceDisburse = isAdmin || isFinance;
   const canReviewApprovals = canManagerApprove || canFinanceDisburse;
 
-  const getApiUrl = (path) => {
-    if (window.location.hostname === 'localhost') {
-      return `http://localhost:3000${path}`;
-    }
-    return `${API_BASE}${path}`;
-  };
-
   const authenticatedFetch = async (endpoint, options = {}) => {
     const defaultHeaders = {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {})
     };
 
-    let url = getApiUrl(endpoint);
-    try {
-      let res = await fetch(url, {
-        ...options,
-        headers: { ...defaultHeaders, ...(options.headers || {}) }
-      });
-      if (res.status === 404 && window.location.hostname === 'localhost') {
-        url = `${API_BASE}${endpoint}`;
-        res = await fetch(url, {
-          ...options,
-          headers: { ...defaultHeaders, ...(options.headers || {}) }
-        });
-      }
-      return res;
-    } catch (err) {
-      if (window.location.hostname === 'localhost') {
-        url = `${API_BASE}${endpoint}`;
-        return await fetch(url, {
-          ...options,
-          headers: { ...defaultHeaders, ...(options.headers || {}) }
-        });
-      }
-      throw err;
-    }
+    return apiFetch(endpoint, {
+      ...options,
+      headers: { ...defaultHeaders, ...(options.headers || {}) }
+    });
   };
 
   useEffect(() => {

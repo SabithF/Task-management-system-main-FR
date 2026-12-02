@@ -3,7 +3,20 @@
  * Dispatches internal notifications to Managers and Admins only.
  */
 
-const BASE_URL = process.env.BACKEND_URL || 'https://task-management-system-6ifq.onrender.com';
+const DEFAULT_BACKEND_URL = 'https://task-management-system-main-fr.onrender.com';
+const DEFAULT_FRONTEND_URL = 'https://task-management-system-main-fr.vercel.app';
+
+const BASE_URL = (
+  (process.env.BACKEND_URL || '').trim() ||
+  (process.env.RENDER_EXTERNAL_URL || '').trim() ||
+  DEFAULT_BACKEND_URL
+)
+  .replace(/\/+$/, '')
+  .replace(/\/api$/i, '');
+
+function getFrontendUrl() {
+  return ((process.env.FRONTEND_URL || '').trim() || DEFAULT_FRONTEND_URL).replace(/\/+$/, '');
+}
 
 const CURRENCY_SYMBOLS = {
   LKR: 'Rs.',
@@ -218,7 +231,7 @@ async function sendTaskCompletedEmail(toEmail, empName, taskCode, scope, isManag
 // 5. Alert Department Managers & LOE Creator when an LOE is rejected
 async function sendLoeRejectedEmail({ toEmail, recipientName, companyName, loeId, loeCode, reason, reviewerName }) {
   const code = loeCode || `LOE-${String(loeId).padStart(5, '0')}`;
-  const appUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const appUrl = getFrontendUrl();
   const revisionUrl = `${appUrl}/loes/${loeId}`;
 
   const textContent = 
@@ -247,7 +260,7 @@ Please update the deliverables and submit for re-approval.`;
 // 6. Direct Client Dispatch Email with LOE PDF & Client Acceptance Portal link
 async function sendLoeDispatchToClientEmail({ toEmail, recipientName, companyName, loeId, loeCode, totalAmount, currency = 'LKR', senderName, senderEmail }) {
   const code = loeCode || `LOE-${String(loeId).padStart(5, '0')}`;
-  const appUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const appUrl = getFrontendUrl();
   const approvalUrl = `${appUrl}/loes/${loeId}/client-approval`;
   const pdfUrl = `${BASE_URL}/api/loes/${loeId}/pdf`;
 

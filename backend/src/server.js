@@ -37,9 +37,14 @@ app.listen(PORT, () => {
 
   // Automated Keep-Alive Heartbeat: Prevents Render free-tier instance from sleeping (spins down after 15m)
   const PING_INTERVAL_MS = 8 * 60 * 1000; // 8 minutes
-  const remoteHealthUrl = process.env.RENDER_EXTERNAL_URL
-    ? `${process.env.RENDER_EXTERNAL_URL}/api/health`
-    : 'https://task-management-system-6ifq.onrender.com/api/health';
+  const backendBaseUrl = (
+    (process.env.RENDER_EXTERNAL_URL || '').trim() ||
+    (process.env.BACKEND_URL || '').trim() ||
+    'https://task-management-system-main-fr.onrender.com'
+  )
+    .replace(/\/+$/, '')
+    .replace(/\/api$/i, '');
+  const remoteHealthUrl = `${backendBaseUrl}/api/health`;
 
   setInterval(async () => {
     try {

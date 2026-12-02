@@ -25,7 +25,31 @@ require('./services/cronService');
 
 const app = express();
 
-app.use(cors());
+const DEFAULT_FRONTEND_URL = 'https://task-management-system-main-fr.vercel.app';
+const configuredFrontendUrl = ((process.env.FRONTEND_URL || '').trim() || DEFAULT_FRONTEND_URL).replace(/\/+$/, '');
+const allowedOrigins = new Set([
+  configuredFrontendUrl,
+  DEFAULT_FRONTEND_URL,
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+]);
+const isLocalDevOrigin = (origin) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const normalizedOrigin = origin.replace(/\/+$/, '');
+      if (allowedOrigins.has(normalizedOrigin) || isLocalDevOrigin(normalizedOrigin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true
+  })
+);
 app.use(express.json({ limit: '10mb' }));
 
 // Lightweight Health and Keep-Alive Probe (Instant 200 OK)

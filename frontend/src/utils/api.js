@@ -4,11 +4,15 @@
  * Automatically detects environment:
  * - When running in browser on localhost / 127.0.0.1, routes directly to local backend (http://localhost:3000)
  *   for instantaneous local response times.
- * - Seamlessly falls back to the deployed Render API (https://task-management-system-6ifq.onrender.com)
+ * - Seamlessly falls back to the deployed Render API (https://task-management-system-main-fr.onrender.com)
  *   in production or if the local backend is unreachable.
  */
 
-const REMOTE_API = 'https://task-management-system-6ifq.onrender.com';
+const DEFAULT_REMOTE_API = 'https://task-management-system-main-fr.onrender.com';
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').trim();
+const REMOTE_API = (configuredApiUrl || DEFAULT_REMOTE_API)
+  .replace(/\/+$/, '')
+  .replace(/\/api$/i, '');
 const LOCAL_API = 'http://localhost:3000';
 
 export const isLocal = () => {
@@ -20,8 +24,8 @@ export const isLocal = () => {
 export const API_BASE = isLocal() ? LOCAL_API : REMOTE_API;
 
 export const getApiUrl = (endpoint = '') => {
-  if (!endpoint.startsWith('/')) endpoint = '/' + endpoint;
-  return `${API_BASE}${endpoint}`;
+  const normalizedEndpoint = '/' + String(endpoint).replace(/^\/+/, '');
+  return `${API_BASE}${normalizedEndpoint}`;
 };
 
 // =========================================================================
